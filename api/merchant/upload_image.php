@@ -1,7 +1,6 @@
 <?php
 // api/merchant/upload_image.php - Upload ảnh cho merchant (restaurant, menu items)
-session_start();
-require_once __DIR__ . '/../../config/database.php';
+require_once __DIR__ . '/../../config/database.php'; // Session đã được khởi tạo trong file này
 require_once __DIR__ . '/../../includes/functions.php';
 
 header('Content-Type: application/json');

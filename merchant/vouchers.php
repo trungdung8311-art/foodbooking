@@ -82,7 +82,7 @@ require_once 'layout.php';
 
 <div class="flex items-center justify-between mb-6">
     <h1 class="text-xl font-black text-gray-800">Quản lý Voucher Khuyến Mãi</h1>
-    <button onclick="openModal('addModal')" class="btn-primary text-sm px-4 py-2">
+    <button onclick="openVoucherModal()" id="btn-add-voucher" class="btn-primary text-sm px-4 py-2">
         <i class="fas fa-plus mr-1"></i> Thêm Voucher
     </button>
 </div>
@@ -136,7 +136,7 @@ require_once 'layout.php';
             </div>
             
             <div class="flex gap-2">
-                <button onclick='openEditModal(<?= json_encode($v) ?>)' 
+                <button onclick='openVoucherEditModal(<?= json_encode($v) ?>)' 
                         class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold py-2 rounded-xl text-sm transition">
                     <i class="fas fa-edit mr-1"></i> Sửa
                 </button>
@@ -154,10 +154,10 @@ require_once 'layout.php';
 </div>
 <?php endif; ?>
 
-<!-- MODAL: ADD/EDIT VOUCHER -->
-<div id="addModal" class="fixed inset-0 z-[100] hidden">
-    <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="closeModal('addModal')"></div>
-    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white rounded-3xl w-full max-w-lg p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+<!-- MODAL: ADD/EDIT VOUCHER (rendered outside .content-area via layout_footer) -->
+<div id="voucherModal" style="display:none; position:fixed; inset:0; z-index:9999;">
+    <div style="position:absolute; inset:0; background:rgba(0,0,0,0.55); backdrop-filter:blur(4px);" onclick="closeVoucherModal()"></div>
+    <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); background:#fff; border-radius:24px; width:100%; max-width:540px; padding:28px; box-shadow:0 24px 60px rgba(0,0,0,0.18); max-height:90vh; overflow-y:auto;">
         <h2 class="text-xl font-black text-gray-900 mb-5" id="modalTitle">Thêm Voucher Mới</h2>
         
         <form method="POST" id="voucherForm" class="space-y-4">
@@ -218,7 +218,7 @@ require_once 'layout.php';
             </div>
             
             <div class="flex gap-3 pt-6">
-                <button type="button" onclick="closeModal('addModal')" class="flex-1 bg-gray-100 text-gray-700 py-3 rounded-xl font-bold hover:bg-gray-200 transition">Hủy</button>
+                <button type="button" onclick="closeVoucherModal()" class="flex-1 bg-gray-100 text-gray-700 py-3 rounded-xl font-bold hover:bg-gray-200 transition">Hủy</button>
                 <button type="submit" class="flex-1 btn-primary py-3">Lưu Mã</button>
             </div>
         </form>
@@ -226,42 +226,46 @@ require_once 'layout.php';
 </div>
 
 <script>
-function openModal(id) {
-    document.getElementById(id).classList.remove('hidden');
+// ── Voucher Modal (dùng tên riêng để không bị ghi đè bởi layout_footer.php) ──
+function openVoucherModal() {
+    document.getElementById('voucherModal').style.display = 'block';
     document.getElementById('formAction').value = 'add';
     document.getElementById('modalTitle').textContent = 'Thêm Voucher Mới';
     document.getElementById('voucherForm').reset();
     toggleType();
+    document.body.style.overflow = 'hidden'; // chặn scroll nền
 }
 
-function closeModal(id) {
-    document.getElementById(id).classList.add('hidden');
+function closeVoucherModal() {
+    document.getElementById('voucherModal').style.display = 'none';
+    document.body.style.overflow = '';
 }
 
-function openEditModal(v) {
-    document.getElementById('addModal').classList.remove('hidden');
+function openVoucherEditModal(v) {
+    document.getElementById('voucherModal').style.display = 'block';
     document.getElementById('modalTitle').textContent = 'Chỉnh sửa Voucher';
     document.getElementById('formAction').value = 'edit';
     document.getElementById('formVoucherId').value = v.id;
-    
-    document.getElementById('fCode').value = v.code;
-    document.getElementById('fName').value = v.name;
-    document.getElementById('fDesc').value = v.description;
-    document.getElementById('fType').value = v.type;
-    document.getElementById('fValue').value = v.value;
-    document.getElementById('fMax').value = v.max_discount;
-    document.getElementById('fMin').value = v.min_order;
-    document.getElementById('fLimit').value = v.usage_limit;
-    document.getElementById('fEnd').value = v.end_date.substring(0,10);
-    
+
+    document.getElementById('fCode').value      = v.code;
+    document.getElementById('fName').value      = v.name;
+    document.getElementById('fDesc').value      = v.description || '';
+    document.getElementById('fType').value      = v.type;
+    document.getElementById('fValue').value     = v.value;
+    document.getElementById('fMax').value       = v.max_discount;
+    document.getElementById('fMin').value       = v.min_order;
+    document.getElementById('fLimit').value     = v.usage_limit;
+    document.getElementById('fEnd').value       = (v.end_date || '').substring(0, 10);
+
     toggleType();
+    document.body.style.overflow = 'hidden';
 }
 
 function toggleType() {
     const t = document.getElementById('fType').value;
     const l = document.getElementById('lblValue');
     const m = document.getElementById('wrapMax');
-    
+
     if (t === 'percent') {
         l.textContent = 'Phần trăm giảm (%)';
         m.style.visibility = 'visible';
@@ -275,6 +279,11 @@ function toggleType() {
         document.getElementById('fMax').value = 0;
     }
 }
+
+// Đóng modal khi nhấn ESC
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeVoucherModal();
+});
 </script>
 
 <?php require_once 'layout_footer.php'; ?>

@@ -294,7 +294,7 @@ INSERT INTO `categories` (`name`, `slug`, `icon`, `color`, `sort_order`) VALUES
 ('Sushi', 'sushi', 'fa-fish', '#06b6d4', 5),
 ('Trà Sữa', 'tra-sua', 'fa-mug-hot', '#8b5cf6', 6),
 ('Bánh Mì', 'banh-mi', 'fa-bread-slice', '#d97706', 7),
-('Lẩu', 'lau', 'fa-pot-food', '#ef4444', 8);
+('Lẩu', 'lau', 'fa-cloud-meatball', '#ef4444', 8);
 
 -- Restaurants
 INSERT INTO `restaurants` (`category_id`, `name`, `slug`, `description`, `address`, `province`, `phone`, `image`, `cover_image`, `rating`, `total_reviews`, `min_order`, `delivery_fee`, `delivery_time`, `distance`, `is_open`, `is_featured`, `has_freeship`, `has_deal`) VALUES

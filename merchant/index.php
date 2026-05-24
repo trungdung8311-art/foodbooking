@@ -178,6 +178,48 @@ require_once 'layout.php';
 
 </div>
 
+<!-- Biểu đồ Doanh thu 7 ngày -->
+<div class="merchant-card mb-7">
+    <div class="merchant-card-header">
+        <h2 class="font-black text-gray-800 text-sm flex items-center gap-2">
+            <i class="fas fa-chart-line text-cica-red"></i> Doanh Thu 7 Ngày Gần Đây
+        </h2>
+    </div>
+    <div class="merchant-card-body">
+        <canvas id="revenueChart" style="max-height: 300px;"></canvas>
+    </div>
+</div>
+
+<!-- Top món bán chạy -->
+<?php if (!empty($topItems)): ?>
+<div class="merchant-card mb-7">
+    <div class="merchant-card-header">
+        <h2 class="font-black text-gray-800 text-sm flex items-center gap-2">
+            <i class="fas fa-fire text-orange-500"></i> Top Món Bán Chạy
+        </h2>
+    </div>
+    <div class="merchant-card-body">
+        <div class="space-y-3">
+            <?php foreach ($topItems as $idx => $item): ?>
+            <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-xl">
+                <div class="w-8 h-8 bg-cica-red text-white rounded-full flex items-center justify-center font-bold text-sm flex-shrink-0">
+                    #<?= $idx + 1 ?>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="font-bold text-gray-800 text-sm truncate"><?= e($item['item_name']) ?></p>
+                    <p class="text-xs text-gray-500">Đã bán: <span class="font-bold text-cica-red"><?= $item['sold'] ?></span> phần</p>
+                </div>
+                <div class="text-right">
+                    <p class="font-black text-gray-800 text-sm"><?= fp($item['revenue']) ?></p>
+                    <p class="text-xs text-gray-400">Doanh thu</p>
+                </div>
+            </div>
+            <?php endforeach; ?>
+        </div>
+    </div>
+</div>
+<?php endif; ?>
+
 <div class="merchant-card">
     <div class="merchant-card-header">
         <h2>Đơn hàng gần đây</h2>
@@ -217,13 +259,49 @@ const ctx = document.getElementById('revenueChart');
 
 if(ctx){
     new Chart(ctx,{
-        type:'bar',
+        type:'line',
         data:{
             labels:<?= json_encode($chartLabels) ?>,
             datasets:[{
+                label: 'Doanh thu (VND)',
                 data:<?= json_encode($chartRevenue) ?>,
-                borderWidth:2
+                borderColor: '#ee2624',
+                backgroundColor: 'rgba(238, 38, 36, 0.1)',
+                borderWidth: 3,
+                fill: true,
+                tension: 0.4,
+                pointRadius: 5,
+                pointBackgroundColor: '#ee2624',
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2,
+                pointHoverRadius: 7
             }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return 'Doanh thu: ' + context.parsed.y.toLocaleString('vi-VN') + 'đ';
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return (value / 1000).toLocaleString('vi-VN') + 'k';
+                        }
+                    }
+                }
+            }
         }
     });
 }

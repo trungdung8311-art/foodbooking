@@ -1,7 +1,6 @@
 <?php
 // api/restaurant/toggle_favorite.php – AJAX toggle yêu thích nhà hàng
-session_start();
-require_once __DIR__ . '/../../config/database.php';
+require_once __DIR__ . '/../../config/database.php'; // Session đã được khởi tạo trong file này
 require_once __DIR__ . '/../../includes/functions.php';
 header('Content-Type: application/json; charset=utf-8');
 
