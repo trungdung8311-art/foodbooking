@@ -30,7 +30,18 @@ if ($category) {
     $params[] = $category;
 }
 if ($search) {
-    $where[]  = '(r.name LIKE ? OR r.description LIKE ?)';
+    // Tìm kiếm trong tên nhà hàng, mô tả nhà hàng VÀ tên món ăn
+    $where[]  = '(
+        r.name LIKE ? 
+        OR r.description LIKE ? 
+        OR EXISTS (
+            SELECT 1 FROM menu_items mi 
+            WHERE mi.restaurant_id = r.id 
+            AND mi.is_available = 1
+            AND mi.name LIKE ?
+        )
+    )';
+    $params[] = "%{$search}%";
     $params[] = "%{$search}%";
     $params[] = "%{$search}%";
 }

@@ -61,22 +61,18 @@ $stmtReviews->execute([$restaurantId]);
 $reviews = $stmtReviews->fetchAll();
 
 // Kiểm tra quyền đánh giá
-$hasReviewed = false;
-$canReview   = false;
+$canReview = false;
 if (isLoggedIn()) {
-    $stmtMyRv = $conn->prepare("SELECT id FROM reviews WHERE user_id = ? AND restaurant_id = ?");
-    $stmtMyRv->execute([$_SESSION['user_id'], $restaurantId]);
-    $hasReviewed = (bool)$stmtMyRv->fetch();
-
-    if (!$hasReviewed) {
-        $stmtCanRv = $conn->prepare("
-            SELECT id FROM orders
-            WHERE user_id = ? AND restaurant_id = ? AND status = 'completed'
-            LIMIT 1
-        ");
-        $stmtCanRv->execute([$_SESSION['user_id'], $restaurantId]);
-        $canReview = (bool)$stmtCanRv->fetch();
-    }
+    // Kiểm tra có đơn hoàn thành chưa được đánh giá không
+    $stmtCanRv = $conn->prepare("
+        SELECT o.id FROM orders o
+        LEFT JOIN reviews r ON r.order_id = o.id
+        WHERE o.user_id = ? AND o.restaurant_id = ? AND o.status = 'completed'
+        AND r.id IS NULL
+        LIMIT 1
+    ");
+    $stmtCanRv->execute([$_SESSION['user_id'], $restaurantId]);
+    $canReview = (bool)$stmtCanRv->fetch();
 }
 
 $pageTitle = e($restaurant['name']) . ' - Cicafood | Đặt Đồ Ăn Online';
@@ -220,7 +216,7 @@ require_once __DIR__ . '/../../includes/header.php';
                 <h3 class="text-sm font-black text-gray-800 mb-3 flex items-center gap-2">
                     <i class="fas fa-ticket-alt text-cica-red"></i> Vouchers Khuyến Mãi
                 </h3>
-                <div class="flex gap-3 overflow-x-auto pb-2 -mx-2 px-2" style="scrollbar-width:none;">
+                <div class="flex gap-3 overflow-x-auto pb-2 -mx-2 px-2" style="scrollbar-width:thin; scrollbar-color:#ee2624 #fee2e2;">
                     <?php foreach ($restaurantVouchers as $v): ?>
                     <div class="flex-shrink-0 w-64 bg-white border border-red-100 rounded-xl flex shadow-sm hover:shadow-md transition">
                         <div class="w-16 bg-red-50 flex flex-col items-center justify-center border-r border-dashed border-red-200 rounded-l-xl">
@@ -382,11 +378,6 @@ require_once __DIR__ . '/../../includes/header.php';
                     <a href="/foodbooking/views/auth/login.php" class="bg-cica-red text-white px-5 py-2.5 rounded-xl font-bold text-sm hover:bg-red-700 transition inline-block">
                         Đăng nhập ngay
                     </a>
-                </div>
-                <?php elseif ($hasReviewed): ?>
-                <div class="bg-green-50 border border-green-200 rounded-2xl p-4 mb-5 flex items-center gap-3">
-                    <i class="fas fa-check-circle text-green-500 text-xl"></i>
-                    <p class="text-green-700 font-medium text-sm">Bạn đã đánh giá quán này rồi. Cảm ơn bạn!</p>
                 </div>
                 <?php elseif ($canReview): ?>
                 <div class="bg-white border border-gray-200 rounded-2xl p-5 mb-5 shadow-sm" id="review-form-card">
@@ -608,7 +599,7 @@ function submitReview() {
     btn.disabled    = true;
     btn.innerHTML   = '<i class="fas fa-spinner fa-spin"></i> Đang gửi...';
 
-    fetch('/foodbooking/api/submit_rating.php', {
+    fetch('/foodbooking/api/review/submit_rating.php', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({restaurant_id: RESTAURANT_ID, rating: selectedStar, comment})
@@ -666,7 +657,7 @@ function changeQty(itemId, delta) {
     const newQty = currentQty + delta;
     const action = newQty <= 0 ? 'remove' : 'update';
 
-    fetch('/foodbooking/api/update_cart.php', {
+    fetch('/foodbooking/api/cart/update_cart.php', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({item_id: itemId, action, quantity: newQty})
@@ -691,7 +682,7 @@ function changeQty(itemId, delta) {
 }
 
 function addToCart(itemId, restaurantId) {
-    fetch('/foodbooking/api/add_to_cart.php', {
+    fetch('/foodbooking/api/cart/add_to_cart.php', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({item_id: itemId, restaurant_id: restaurantId, quantity: 1})
@@ -765,7 +756,7 @@ function showEmptyCart() {
 
 function clearCart() {
     if (!confirm('Xoá tất cả món trong giỏ hàng?')) return;
-    fetch('/foodbooking/api/update_cart.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'clear'})})
+    fetch('/foodbooking/api/cart/update_cart.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'clear'})})
     .then(r=>r.json()).then(data=>{
         if(data.success){
             document.getElementById('cart-items').innerHTML='';
@@ -780,7 +771,7 @@ function clearCart() {
 }
 
 function clearAndSwitch() {
-    fetch('/foodbooking/api/update_cart.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'clear'})})
+    fetch('/foodbooking/api/cart/update_cart.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'clear'})})
     .then(r=>r.json()).then(()=>location.reload());
 }
 
@@ -788,7 +779,7 @@ function saveNote(note) { sessionStorage.setItem('order_note',note); }
 
 function saveVoucher(voucherId, btn) {
     btn.disabled = true;
-    fetch('/foodbooking/api/save_voucher.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({voucher_id:voucherId})})
+    fetch('/foodbooking/api/voucher/save_voucher.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({voucher_id:voucherId})})
     .then(r=>r.json()).then(data=>{
         if(data.success){
             showToast('success',data.message);

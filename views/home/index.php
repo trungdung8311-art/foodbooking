@@ -137,12 +137,31 @@ require_once __DIR__ . '/../../includes/header.php';
                 Hơn <strong class="text-yellow-300">500+ quán ngon</strong> · Giao hàng trong <strong class="text-yellow-300">30 phút</strong> · Freeship đơn đầu
             </p>
 
-            <!-- Search Box -->
-            <div class="bg-white rounded-2xl md:rounded-full p-2 shadow-2xl flex flex-col md:flex-row gap-2">
-                <div class="flex-1 flex items-center bg-gray-50 rounded-xl md:rounded-full px-5 gap-3">
+            <!-- Search Box with Autocomplete -->
+            <div class="bg-white rounded-2xl md:rounded-full p-2 shadow-2xl flex flex-col md:flex-row gap-2 relative">
+                <div class="flex-1 flex items-center bg-gray-50 rounded-xl md:rounded-full px-5 gap-3 relative">
                     <i class="fas fa-search text-gray-400"></i>
                     <input type="text" id="hero-search" placeholder="Tìm món ngon, quán quen..."
+                           autocomplete="off"
                            class="flex-1 py-3.5 bg-transparent outline-none text-gray-700 placeholder-gray-400 text-base">
+                    
+                    <!-- Autocomplete Dropdown -->
+                    <div id="search-dropdown" class="hidden absolute top-full left-0 right-0 mt-2 bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden z-50 max-h-[500px] overflow-y-auto">
+                        <!-- Loading state -->
+                        <div id="search-loading" class="hidden p-4 text-center">
+                            <i class="fas fa-spinner fa-spin text-gray-400 text-2xl"></i>
+                            <p class="text-sm text-gray-500 mt-2">Đang tìm kiếm...</p>
+                        </div>
+                        
+                        <!-- Results will be inserted here -->
+                        <div id="search-results"></div>
+                        
+                        <!-- Empty state -->
+                        <div id="search-empty" class="hidden p-6 text-center">
+                            <i class="fas fa-search text-gray-200 text-4xl mb-3"></i>
+                            <p class="text-gray-400 font-medium">Không tìm thấy kết quả</p>
+                        </div>
+                    </div>
                 </div>
                 <!-- Province selector (interactive) -->
                 <div class="flex items-center bg-gray-50 rounded-xl md:rounded-full px-4 gap-2 md:max-w-[220px]">
@@ -332,7 +351,7 @@ require_once __DIR__ . '/../../includes/header.php';
                         </span>
                     </div>
                     <p class="text-xs text-gray-400 mt-1 mb-2 flex items-center gap-1">
-                        <i class="fas fa-<?= e($r['category_icon'] ?? 'utensils') ?>" style="color:#ee2624"></i>
+                        <i class="fas <?= e($r['category_icon'] ?? 'fa-utensils') ?>" style="color:#ee2624"></i>
                         <?= e($r['category_name'] ?? '') ?>
                         <?php if (!empty($r['province'])): ?>
                         <span class="ml-auto text-gray-300">|</span>
@@ -497,13 +516,170 @@ require_once __DIR__ . '/../../includes/header.php';
 <?php require_once __DIR__ . '/../../includes/footer.php'; ?>
 
 <script>
+// ============================================================
+// AUTOCOMPLETE SEARCH
+// ============================================================
+let searchTimeout;
+const searchInput = document.getElementById('hero-search');
+const searchDropdown = document.getElementById('search-dropdown');
+const searchResults = document.getElementById('search-results');
+const searchLoading = document.getElementById('search-loading');
+const searchEmpty = document.getElementById('search-empty');
+
+// Debounce search
+searchInput.addEventListener('input', function() {
+    const query = this.value.trim();
+    
+    clearTimeout(searchTimeout);
+    
+    if (query.length < 2) {
+        hideDropdown();
+        return;
+    }
+    
+    // Show loading
+    searchDropdown.classList.remove('hidden');
+    searchLoading.classList.remove('hidden');
+    searchResults.innerHTML = '';
+    searchEmpty.classList.add('hidden');
+    
+    searchTimeout = setTimeout(() => {
+        performSearch(query);
+    }, 300); // Debounce 300ms
+});
+
+// Perform search
+function performSearch(query) {
+    fetch(`/foodbooking/api/search/autocomplete.php?q=${encodeURIComponent(query)}`)
+        .then(r => r.json())
+        .then(data => {
+            searchLoading.classList.add('hidden');
+            
+            if (!data.success || data.results.total === 0) {
+                searchEmpty.classList.remove('hidden');
+                return;
+            }
+            
+            renderResults(data.results);
+        })
+        .catch(err => {
+            console.error('Search error:', err);
+            searchLoading.classList.add('hidden');
+            searchEmpty.classList.remove('hidden');
+        });
+}
+
+// Render results
+function renderResults(results) {
+    let html = '';
+    
+    // Nhà hàng
+    if (results.restaurants && results.restaurants.length > 0) {
+        html += '<div class="p-3 border-b border-gray-100"><p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Nhà hàng</p>';
+        results.restaurants.forEach(r => {
+            html += `
+                <a href="/foodbooking/views/restaurant/detail.php?id=${r.id}" 
+                   class="flex items-center gap-3 p-2 hover:bg-gray-50 rounded-xl transition group">
+                    <div class="w-12 h-12 rounded-lg overflow-hidden flex-shrink-0 bg-gray-100">
+                        <img src="${r.image || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=100'}" 
+                             class="w-full h-full object-cover"
+                             onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=100'">
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="font-bold text-sm text-gray-800 truncate group-hover:text-cica-red transition">${r.name}</p>
+                        <div class="flex items-center gap-2 text-xs text-gray-500 mt-0.5">
+                            <span class="flex items-center gap-1 text-yellow-500 font-semibold">
+                                <i class="fas fa-star text-[10px]"></i>${r.rating}
+                            </span>
+                            <span>•</span>
+                            <span><i class="far fa-clock"></i> ${r.delivery_time}'</span>
+                            <span>•</span>
+                            <span class="${r.delivery_fee == 0 ? 'text-green-600 font-semibold' : ''}">
+                                ${r.delivery_fee == 0 ? 'Freeship' : formatPrice(r.delivery_fee)}
+                            </span>
+                        </div>
+                    </div>
+                    <i class="fas fa-chevron-right text-gray-300 text-xs group-hover:text-cica-red transition"></i>
+                </a>
+            `;
+        });
+        html += '</div>';
+    }
+    
+    // Món ăn
+    if (results.menu_items && results.menu_items.length > 0) {
+        html += '<div class="p-3"><p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Món ăn</p>';
+        results.menu_items.forEach(item => {
+            const discount = item.original_price && item.original_price > item.price 
+                ? Math.round((1 - item.price / item.original_price) * 100) 
+                : 0;
+            
+            html += `
+                <a href="/foodbooking/views/restaurant/detail.php?id=${item.restaurant_id}" 
+                   class="flex items-center gap-3 p-2 hover:bg-gray-50 rounded-xl transition group">
+                    <div class="w-12 h-12 rounded-lg overflow-hidden flex-shrink-0 bg-gray-100 relative">
+                        <img src="${item.image || 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=100'}" 
+                             class="w-full h-full object-cover"
+                             onerror="this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=100'">
+                        ${discount > 0 ? `<span class="absolute top-0 right-0 bg-cica-red text-white text-[8px] font-black px-1 rounded-bl">-${discount}%</span>` : ''}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="font-bold text-sm text-gray-800 truncate group-hover:text-cica-red transition">${item.name}</p>
+                        <p class="text-xs text-gray-400 truncate">${item.restaurant_name}</p>
+                        <div class="flex items-center gap-2 mt-0.5">
+                            <span class="text-cica-red font-black text-sm">${formatPrice(item.price)}</span>
+                            ${item.original_price ? `<span class="text-gray-400 text-xs line-through">${formatPrice(item.original_price)}</span>` : ''}
+                        </div>
+                    </div>
+                    <i class="fas fa-chevron-right text-gray-300 text-xs group-hover:text-cica-red transition"></i>
+                </a>
+            `;
+        });
+        html += '</div>';
+    }
+    
+    searchResults.innerHTML = html;
+}
+
+// Hide dropdown when click outside
+document.addEventListener('click', function(e) {
+    if (!searchInput.contains(e.target) && !searchDropdown.contains(e.target)) {
+        hideDropdown();
+    }
+});
+
+// Show dropdown when focus
+searchInput.addEventListener('focus', function() {
+    if (this.value.trim().length >= 2 && searchResults.innerHTML) {
+        searchDropdown.classList.remove('hidden');
+    }
+});
+
+function hideDropdown() {
+    searchDropdown.classList.add('hidden');
+}
+
+// Helper function
+function formatPrice(price) {
+    return new Intl.NumberFormat('vi-VN', {style: 'currency', currency: 'VND'}).format(price);
+}
+
+// ============================================================
+// ORIGINAL SEARCH FUNCTION (Keep for Enter key)
+// ============================================================
 function heroSearch() {
     const q = document.getElementById('hero-search').value.trim();
     if (q) window.location.href = '/foodbooking/views/restaurant/list.php?q=' + encodeURIComponent(q);
     else window.location.href = '/foodbooking/views/restaurant/list.php';
 }
 document.getElementById('hero-search').addEventListener('keydown', function(e) {
-    if (e.key === 'Enter') heroSearch();
+    if (e.key === 'Enter') {
+        hideDropdown();
+        heroSearch();
+    }
+    if (e.key === 'Escape') {
+        hideDropdown();
+    }
 });
 
 // Lấy voucher về kho của user (AJAX)

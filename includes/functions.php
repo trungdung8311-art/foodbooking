@@ -22,7 +22,7 @@ function isLoggedIn(): bool {
 }
 
 if (!function_exists('requireLogin')) {
-function requireLogin(string $redirect = 'login.php'): void {
+function requireLogin(string $redirect = '/foodbooking/views/auth/login.php'): void {
     if (!isLoggedIn()) {
         $_SESSION['redirect_after_login'] = $_SERVER['REQUEST_URI'];
         header("Location: {$redirect}");

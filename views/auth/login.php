@@ -44,8 +44,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 setcookie('cicafood_remember', base64_encode($user['id'] . ':' . md5($user['password_hash'])), time() + 30 * 24 * 3600, '/');
             }
 
-            // Redirect về trang trước đó hoặc homepage
-            $redirect = $_SESSION['redirect_after_login'] ?? '/foodbooking/';
+            // Xác định redirect theo role
+            if ($user['role'] === 'merchant' || $user['role'] === 'admin') {
+                // Merchant/Admin → Dashboard merchant
+                $redirect = '/foodbooking/merchant/index.php';
+            } else {
+                // Customer → Trang chủ hoặc trang trước đó
+                $redirect = $_SESSION['redirect_after_login'] ?? '/foodbooking/';
+            }
             unset($_SESSION['redirect_after_login']);
 
             setFlash('success', "Chào mừng trở lại, {$user['full_name']}!");
@@ -247,7 +253,7 @@ $pageTitle = 'Đăng Nhập - Cicafood';
                 <div class="space-y-4 mb-5">
                     <div class="relative">
                         <i class="fas fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
-                        <input type="password" id="new-password" placeholder="Mật khẩu mới (ít nhất 6 ký tự)"
+                        <input type="password" id="new-password" placeholder="Mật khẩu mới (ít nhất 8 ký tự, có chữ và số)"
                                class="w-full pl-11 pr-12 py-3.5 bg-gray-50 border border-gray-200 rounded-2xl text-sm outline-none focus:border-cica-red focus:bg-white transition">
                         <button type="button" onclick="togglePass('new-password','eye-new')" class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
                             <i id="eye-new" class="far fa-eye"></i>
@@ -372,8 +378,9 @@ function resetPassword() {
     const confirm  = document.getElementById('confirm-password').value;
     clearError(2);
 
-    if (!newPass || newPass.length < 6) { showError(2, 'Mật khẩu phải có ít nhất 6 ký tự.'); return; }
-    if (newPass !== confirm)            { showError(2, 'Mật khẩu xác nhận không khớp.'); return; }
+    if (!newPass || newPass.length < 8)           { showError(2, 'Mật khẩu phải có ít nhất 8 ký tự.'); return; }
+    if (!/[a-zA-Z]/.test(newPass) || !/[0-9]/.test(newPass)) { showError(2, 'Mật khẩu phải chứa cả chữ cái và chữ số (ví dụ: danh123).'); return; }
+    if (newPass !== confirm)                       { showError(2, 'Mật khẩu xác nhận không khớp.'); return; }
 
     const btn = document.getElementById('reset-btn');
     btn.disabled = true;

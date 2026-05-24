@@ -331,7 +331,7 @@ function addToCart(itemId, restaurantId) {
     btn.innerHTML = '<div class="spinner mx-auto"></div>';
     btn.disabled = true;
 
-    fetch('/foodbooking/api/add_to_cart.php', {
+    fetch('/foodbooking/api/cart/add_to_cart.php', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ item_id: itemId, restaurant_id: restaurantId, quantity: 1 })
