@@ -24,11 +24,6 @@ Cicafood là nền tảng đặt đồ ăn trực tuyến hiện đại, kết n
 
 ---
 
-##  Link Website đã Deploy
-
- **Website chính thức:** [https://cicafood.online](https://cicafood.online)
-
---- 
 
 ## Video Demo
 
