@@ -1,0 +1,15 @@
+# Dependencies
+node_modules/
+backend/node_modules/
+
+# Environment secrets & local TLS keys (NEVER commit to GitHub)
+.env
+backend/.env
+*.env.local
+backend/certs/
+
+# Logs & OS junk
+*.log
+.DS_Store
+Thumbs.db
+coverage/

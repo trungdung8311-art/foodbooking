@@ -214,7 +214,7 @@ require_once __DIR__ . '/../../includes/header.php';
                     <label class="block text-xs font-bold text-gray-600 mb-1.5 uppercase tracking-wide">Địa Chỉ Giao Hàng <span class="text-red-500">*</span></label>
                     <textarea name="delivery_address" rows="2" 
                               placeholder="Số nhà, tên đường, phường/xã, quận/huyện, tỉnh/thành..."
-                              class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm outline-none focus:border-red-400 focus:ring-2 focus:ring-red-50 transition resize-none"><?= e($_POST['delivery_address'] ?? $user['address']) ?></textarea>
+                              class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm outline-none focus:border-red-400 focus:ring-2 focus:ring-red-50 transition resize-none"><?= e($_POST['delivery_address'] ?? $user['address'] ?? '') ?></textarea>
                 </div>
                 <div class="mt-4">
                     <label class="block text-xs font-bold text-gray-600 mb-1.5 uppercase tracking-wide">

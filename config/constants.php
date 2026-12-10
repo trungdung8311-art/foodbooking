@@ -4,17 +4,17 @@
 // ============================================================
 
 // Site Information
-define('SITE_NAME', 'Cicafood');
-define('SITE_URL', 'http://localhost/foodbooking');
+if (!defined('SITE_NAME'))         define('SITE_NAME', 'Cicafood');
+if (!defined('SITE_URL'))          define('SITE_URL', 'http://localhost/foodbooking');
 define('SITE_EMAIL', 'support@cicafood.vn');
 
 // Brand Colors
-define('BRAND_COLOR', '#ee2624');
+if (!defined('BRAND_COLOR'))       define('BRAND_COLOR', '#ee2624');
 define('BRAND_COLOR_DARK', '#c41e1c');
 define('BRAND_COLOR_LIGHT', '#ff4542');
 
 // Business Settings
-define('SERVICE_FEE_PERCENT', 2); // 2% phí dịch vụ
+if (!defined('SERVICE_FEE_PERCENT')) define('SERVICE_FEE_PERCENT', 2); // 2% phí dịch vụ
 define('MIN_ORDER_AMOUNT', 0); // Đơn tối thiểu (VND)
 define('DEFAULT_DELIVERY_FEE', 15000); // Phí ship mặc định
 define('DEFAULT_DELIVERY_TIME', 30); // Thời gian giao hàng mặc định (phút)

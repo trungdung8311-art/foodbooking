@@ -1,0 +1,37 @@
+services:
+  - type: web
+    name: cica
+    runtime: node
+    region: singapore
+    plan: free
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: APP_URL
+        value: https://cicaicom.online
+      - key: ORIGIN
+        value: https://cicaicom.online,https://www.cicaicom.online,https://cica.onrender.com
+      - key: ALLOWED_REDIRECT_ORIGINS
+        value: https://cicaicom.online,https://www.cicaicom.online,https://cica.onrender.com,https://sandbox.vnpayment.vn
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_ACCESS_EXPIRES
+        value: 15m
+      - key: AES_MASTER_KEY
+        generateValue: true
+      - key: DB_SSL
+        value: "true"
+      - key: DATABASE_URL
+        sync: false
+      - key: VNPAY_TMN_CODE
+        value: 6Z96T36Q
+      - key: VNPAY_HASH_SECRET
+        sync: false
+      - key: VNPAY_URL
+        value: https://sandbox.vnpayment.vn/paymentv2/vpcpay.html
+      - key: VNPAY_RETURN_URL
+        value: https://cicaicom.online/api/payment/vnpay/return
