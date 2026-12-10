@@ -163,19 +163,14 @@
 
       <!-- Login Form -->
       <form id="form-login" class="space-y-4">
-        <div id="dev-test-accounts-box" class="hidden bg-blue-50 text-blue-800 text-xs p-3 rounded-xl">
-          <div class="font-bold mb-1">Tài khoản test nội bộ (Localhost):</div>
-          <div>Admin / Merchant: <code>admin@cicafood.vn</code> / <code>Password123</code></div>
-          <div>Khách hàng: <code>an@gmail.com</code> / <code>Password123</code></div>
-        </div>
         <div>
           <label class="block text-xs font-bold text-gray-600 mb-1">Email hoặc Số điện thoại</label>
-          <input name="account" type="text" required placeholder="admin@cicafood.vn"
+          <input name="account" type="text" required placeholder="Nhập email hoặc số điện thoại"
             class="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-red-400">
         </div>
         <div>
           <label class="block text-xs font-bold text-gray-600 mb-1">Mật khẩu</label>
-          <input name="password" type="password" required placeholder="Password123"
+          <input name="password" type="password" required placeholder="Nhập mật khẩu"
             class="w-full px-3.5 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-red-400">
         </div>
         <button type="submit"
@@ -203,7 +198,7 @@
         </div>
         <div>
           <label class="block text-xs font-bold text-gray-600 mb-1">Mật khẩu * (≥8 ký tự, chữ + số)</label>
-          <input name="password" type="password" required placeholder="Password123"
+          <input name="password" type="password" required placeholder="Nhập mật khẩu (tối thiểu 8 ký tự)"
             class="w-full px-3.5 py-2 border border-gray-200 rounded-xl text-sm">
         </div>
         <div>
@@ -223,7 +218,7 @@
           <div>
             <label class="block text-xs font-bold text-gray-600 mb-1">Bước 1: Nhập Email nhận mã đặt lại mật
               khẩu</label>
-            <input name="email" type="email" required placeholder="an@gmail.com"
+            <input name="email" type="email" required placeholder="email@example.com"
               class="w-full px-3.5 py-2 border border-gray-200 rounded-xl text-sm">
           </div>
           <button type="submit" class="w-full py-2 bg-gray-800 hover:bg-black text-white text-sm font-bold rounded-xl">

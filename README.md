@@ -223,7 +223,7 @@ Mở XAMPP Control Panel → Start **Apache** và **MySQL**
 2. Import file `database/schema.sql`.
 3. Để cập nhật các thay đổi mới nhất (như cột tỉnh thành, voucher nhà hàng...), hãy import tiếp các file trong thư mục `database/migrations/` hoặc chạy file `database/run_all_migrations.php`.
 
-> ⚡ **Lưu ý mật khẩu:** Nếu không đăng nhập được tài khoản test, hãy chạy file `database/fix_passwords.sql` để reset mật khẩu về `Password123`.
+> 🔒 **Lưu ý bảo mật:** Không lưu hoặc công khai mật khẩu mặc định trong mã nguồn/tài liệu. Sau khi khởi tạo database, hãy đăng ký tài khoản mới trực tiếp trên hệ thống hoặc cấp quyền quản trị (`role = 'admin'` / `'merchant'`) trực tiếp trong CSDL.
 
 ### 5️⃣ Kiểm tra cấu hình
 
@@ -263,17 +263,12 @@ define('SITE_URL', 'http://localhost/foodbooking');
 
 ---
 
-## 🔐 Tài Khoản Test
+## 🔐 Quản Lý Tài Khoản & Phân Quyền
 
-| Vai trò | Email | Mật khẩu | Ghi chú |
-| ------- | ----- | -------- | ------- |
-| **Customer/Merchant** | admin@cicafood.vn | `Password123` | Truy cập Merchant Portal |
-| **Customer** | an@gmail.com | `Password123` | Khách hàng test |
+Vì lý do an toàn thông tin (OWASP), hệ thống **không công khai tài khoản/mật khẩu mặc định** trong tài liệu `README`.
 
-> ⚠️ **Lưu ý quan trọng:**
-> - Mật khẩu phân biệt hoa/thường: `Password123` (**P** viết hoa)
-> - Nếu không đăng nhập được → chạy `database/fix_passwords.sql` trong phpMyAdmin
-> - Mật khẩu được hash bằng **bcrypt** (`password_hash()` PHP)
+- **Khách hàng (Customer):** Đăng ký tài khoản mới trực tiếp trên trang Đăng ký của website.
+- **Chủ nhà hàng (Merchant) / Quản trị viên (Admin):** Tạo tài khoản và phân quyền trực tiếp trong CSDL (`users.role = 'merchant'` hoặc `'admin'`), đồng thời sử dụng mật khẩu mạnh được băm bằng **bcrypt**.
 
 ---
 
@@ -284,7 +279,7 @@ define('SITE_URL', 'http://localhost/foodbooking');
 ```
 1. Đăng nhập:
    URL: http://localhost/foodbooking/views/auth/login.php
-   Email: an@gmail.com | Password: Password123
+   Sử dụng tài khoản Khách hàng đã đăng ký trên hệ thống
 
 2. Tìm kiếm nhà hàng → Lọc theo danh mục / tỉnh thành
 
@@ -305,7 +300,7 @@ define('SITE_URL', 'http://localhost/foodbooking');
 ```
 1. Đăng nhập Merchant Portal:
    URL: http://localhost/foodbooking/merchant/index.php
-   Email: admin@cicafood.vn | Password: Password123
+   Sử dụng tài khoản có quyền Merchant được cấp trong CSDL
 
 2. Dashboard → Xem doanh thu, đơn chờ xử lý
 
@@ -323,7 +318,7 @@ define('SITE_URL', 'http://localhost/foodbooking');
 ```
 URL: http://localhost/foodbooking/views/auth/login.php
 → Click "Quên mật khẩu?"
-→ Nhập email: an@gmail.com
+→ Nhập email tài khoản đã đăng ký
 → Xác minh thành công → Nhập mật khẩu mới (≥8 ký tự, có chữ + số)
 → Đăng nhập lại với mật khẩu mới
 ```
@@ -352,20 +347,13 @@ Thẻ test NCB:
 
 ## 🐛 Troubleshooting
 
-### ❌ Không đăng nhập được với tài khoản test
+### ❌ Không đăng nhập được sau khi import database
 
-**Nguyên nhân:** Hash bcrypt trong DB không khớp với mật khẩu `Password123`
+**Nguyên nhân:** Mật khẩu trong CSDL chưa được hash đúng định dạng bcrypt hoặc người dùng chưa tạo tài khoản.
 
 **Giải pháp:**
-```sql
--- Chạy trong phpMyAdmin (Tab SQL):
-USE cicafood;
-UPDATE users SET password_hash = '$2y$10$OmCVxtpfQHc2ja1yo5ZMzek.7xzl9OzHieKSUUEsPGOHymdTyHH5a'
-WHERE email = 'admin@cicafood.vn';
-UPDATE users SET password_hash = '$2y$10$YNO25cjz6hvI/HF7bsjeyeQNQkp1QiIWEwP3S4LKQ3a1gKpbsFyjW'
-WHERE email = 'an@gmail.com';
-```
-Hoặc import file `database/fix_passwords.sql`
+- Đăng ký tài khoản mới trực tiếp trên giao diện **Đăng ký** của hệ thống, hoặc dùng chức năng **Quên mật khẩu** để đặt lại mật khẩu mới.
+- Nếu cần phân quyền quản trị/nhà hàng, cập nhật cột `role` của tài khoản vừa tạo trong bảng `users` (`merchant` hoặc `admin`).
 
 ---
 

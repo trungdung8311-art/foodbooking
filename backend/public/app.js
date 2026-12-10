@@ -1768,11 +1768,6 @@ function switchAuthTab(tab) {
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
-  const devBox = document.getElementById('dev-test-accounts-box');
-  if (devBox && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
-    devBox.classList.remove('hidden');
-  }
-
   await ensureCsrfToken();
   await loadProvinces();
 
