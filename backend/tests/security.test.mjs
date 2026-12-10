@@ -199,12 +199,12 @@ function createMockPool(state) {
     query: execute,
     getConnection: async () => ({
       execute,
-      beginTransaction: async () => {},
-      commit: async () => {},
-      rollback: async () => {},
-      release: () => {},
+      beginTransaction: async () => { },
+      commit: async () => { },
+      rollback: async () => { },
+      release: () => { },
     }),
-    end: async () => {},
+    end: async () => { },
   };
 }
 

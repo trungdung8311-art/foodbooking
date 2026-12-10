@@ -8,7 +8,9 @@
     "dev": "node --watch src/server.js",
     "db:init": "node src/database/initCloudDb.js",
     "migrate:security": "node src/database/migrateSecurity.js",
-    "test": "node --test tests/security.test.mjs"
+    "test": "node --test tests/security.test.mjs",
+    "deploy": "powershell -ExecutionPolicy Bypass -File ../auto_deploy.ps1",
+    "watch:deploy": "powershell -ExecutionPolicy Bypass -File ../auto_deploy.ps1 -Watch"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
